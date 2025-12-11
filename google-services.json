@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "987135574225",
+    "project_id": "stacq-448e9",
+    "storage_bucket": "stacq-448e9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:987135574225:android:b8749cf59ea0a95aa445f0",
+        "android_client_info": {
+          "package_name": "com.stacq.stacq"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAM8iMUFclu2xDDnJTTBmmuC9hIqHnsonA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

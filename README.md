@@ -1,6 +1,6 @@
 #### Where to start
 
-- please start **here <[https://github.com/mrgustaveh/wallet-api](https://github.com/mrgustaveh/wallet-api)>** **the API**, and follow the instructions in the **README** on how to run it
+- please start **here <[https://github.com/mrgustaveh/wallet-backend](https://github.com/mrgustaveh/wallet-backend)>** **the API**, and follow the instructions in the **README** on how to run it
 - then come back to the app with the **ngrok URL** and paste it in `/helpers/stacqapi/config.ts`
 
 ```ts

@@ -1,10 +1,10 @@
-interface FormatOpts {
+interface formatopts {
   leading?: number;
   trailing?: number;
   delimiter?: string;
 }
 
-export const shortenString = (longstring: string, opts: FormatOpts = {}) => {
+export const shortenString = (longstring: string, opts: formatopts = {}) => {
   const { leading = 4, trailing = 4, delimiter } = opts;
 
   const canonical = longstring;

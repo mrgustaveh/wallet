@@ -35,6 +35,76 @@ const defaultKeys = [
   [".", "0", "⌫"],
 ];
 
+const KEY_STYLE = { flex: 1, marginHorizontal: 6 };
+
+type KeyProps = {
+  label: string;
+  disableperiod?: boolean;
+  onKeyPress: (key: string) => void;
+};
+
+const Key = memo(({ label, disableperiod, onKeyPress }: KeyProps) => {
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const onPressIn = useCallback(() => {
+    Animated.spring(scale, {
+      toValue: 0.98,
+      useNativeDriver: true,
+      speed: 50,
+      bounciness: 4,
+    }).start();
+  }, [scale]);
+
+  const onPressOut = useCallback(() => {
+    Animated.spring(scale, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 50,
+      bounciness: 4,
+    }).start();
+  }, [scale]);
+
+  return (
+    <Pressable
+      onPress={() => onKeyPress(label)}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
+      disabled={label === "." && disableperiod}
+      style={KEY_STYLE}
+    >
+      <Animated.View
+        style={[flexRow, styles.key, { transform: [{ scale }] }]}
+      >
+        {label === "⌫" ? (
+          <MaterialIcons
+            name="keyboard-backspace"
+            size={24}
+            color={colors.textprimary}
+          />
+        ) : (
+          <Text
+            style={[
+              textBold,
+              {
+                fontSize: label === "." ? 32 : 20,
+                color:
+                  label === "." && disableperiod
+                    ? colors.divider
+                    : colors.textprimary,
+              },
+            ]}
+            allowFontScaling={false}
+          >
+            {label === "." ? "･" : label}
+          </Text>
+        )}
+      </Animated.View>
+    </Pressable>
+  );
+});
+
+Key.displayName = "Key";
+
 export const NumericKeyboard = ({
   visible,
   disableperiod = false,
@@ -88,16 +158,14 @@ export const NumericKeyboard = ({
         }),
       ]).start();
     }
-  }, [visible]);
+  }, [visible, KEYBOARD_HEIGHT, translateY, opacity]);
 
   useEffect(() => {
-    if (kbvaluemaxlen && value.length <= kbvaluemaxlen) {
-      onValueChange(value);
+    if (kbvaluemaxlen && value.length > kbvaluemaxlen) {
       return;
     }
-
     onValueChange(value);
-  }, [value]);
+  }, [value, kbvaluemaxlen, onValueChange]);
 
   useEffect(() => {
     setValue("");
@@ -106,13 +174,13 @@ export const NumericKeyboard = ({
   const copy_callback = useCallback(async () => {
     const text = await Clipboard.getStringAsync();
     setValue(text);
-  }, [valuewaspasted]);
+  }, []);
 
   useEffect(() => {
     if (valuewaspasted) {
       copy_callback();
     }
-  }, [valuewaspasted]);
+  }, [valuewaspasted, copy_callback]);
 
   const handleKeyPress = useCallback((key: string) => {
     if (key === "⌫") {
@@ -123,65 +191,6 @@ export const NumericKeyboard = ({
       setValue((v) => v + key);
     }
   }, []);
-
-  const Key = memo(({ label }: { label: string }) => {
-    const scale = useRef(new Animated.Value(1)).current;
-
-    const onPressIn = () => {
-      Animated.spring(scale, {
-        toValue: 0.98,
-        useNativeDriver: true,
-        speed: 20,
-        bounciness: 6,
-      }).start();
-    };
-    const onPressOut = () => {
-      Animated.spring(scale, {
-        toValue: 1,
-        useNativeDriver: true,
-        speed: 20,
-        bounciness: 6,
-      }).start();
-    };
-
-    return (
-      <Pressable
-        onPress={() => handleKeyPress(label)}
-        onPressIn={onPressIn}
-        onPressOut={onPressOut}
-        disabled={label == "." && disableperiod}
-        style={{ flex: 1, marginHorizontal: 6 }}
-      >
-        <Animated.View
-          style={[flexRow, styles.key, { transform: [{ scale }] }]}
-        >
-          {label == "⌫" ? (
-            <MaterialIcons
-              name="keyboard-backspace"
-              size={24}
-              color={colors.textprimary}
-            />
-          ) : (
-            <Text
-              style={[
-                textBold,
-                {
-                  fontSize: label == "." ? 32 : 20,
-                  color:
-                    label == "." && disableperiod
-                      ? colors.divider
-                      : colors.textprimary,
-                },
-              ]}
-              allowFontScaling={false}
-            >
-              {label == "." ? "･" : label}
-            </Text>
-          )}
-        </Animated.View>
-      </Pressable>
-    );
-  });
 
   const rows = useMemo(() => defaultKeys, []);
 
@@ -218,8 +227,13 @@ export const NumericKeyboard = ({
       <View style={styles.grid}>
         {rows.map((row, ri) => (
           <View key={`r-${ri}`} style={[flexRow, styles.row]}>
-            {row.map((k, kid) => (
-              <Key key={k} label={k} />
+            {row.map((k) => (
+              <Key 
+                key={k} 
+                label={k}
+                disableperiod={disableperiod}
+                onKeyPress={handleKeyPress}
+              />
             ))}
           </View>
         ))}
